@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h2>Admin Dashboard</h2>
+
+<div class="form-container">
+  <h3>Add / Edit Bus</h3>
+  <input type="text" id="busNumber" placeholder="Bus Number (can be letters)">
+  <input type="text" id="busName" placeholder="Bus Name">
+  <button onclick="addOrUpdateBus()">Add / Update Bus</button>
+</div>
+
+<h3>Bus List</h3>
+<table id="busTable">
+  <thead>
+    <tr>
+      <th>Bus Number</th>
+      <th>Bus Name</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+// Load buses from localStorage or default
+let buses = JSON.parse(localStorage.getItem("buses")) || [
+  {busNumber:"B1", busName:"Gandhipuram Bus"},
+  {busNumber:"B2", busName:"RS Puram Bus"}
+];
+
+function renderTable(){
+  const tbody = document.querySelector("#busTable tbody");
+  tbody.innerHTML = "";
+  buses.forEach(bus=>{
+    tbody.innerHTML += `<tr>
+      <td>${bus.busNumber}</td>
+      <td>${bus.busName}</td>
+      <td>
+       <button onclick="editBus('${bus.busNumber}')" style="margin-right:8px;">Edit</button>
+       <button onclick="deleteBus('${bus.busNumber}')">Delete</button>
+
+      </td>
+    </tr>`;
+  });
+  // Save to localStorage so it persists until deleted
+  localStorage.setItem("buses", JSON.stringify(buses));
+}
+
+function addOrUpdateBus(){
+  const busNumber = document.getElementById("busNumber").value.trim();
+  const busName = document.getElementById("busName").value.trim();
+
+  if(!busNumber || !busName) return alert("Enter valid Bus Number and Bus Name");
+
+  const existing = buses.find(b=>b.busNumber.toLowerCase() === busNumber.toLowerCase());
+  if(existing){
+    // Update bus name if bus number exists
+    existing.busName = busName;
+  } else {
+    // Add new bus
+    buses.push({busNumber, busName});
+  }
+
+  renderTable();
+  document.getElementById("busNumber").value = "";
+  document.getElementById("busName").value = "";
+}
+
+function editBus(busNumber){
+  const bus = buses.find(b=>b.busNumber === busNumber);
+  if(bus){
+    document.getElementById("busNumber").value = bus.busNumber;
+    document.getElementById("busName").value = bus.busName;
+  }
+}
+
+function deleteBus(busNumber){
+  buses = buses.filter(b=>b.busNumber !== busNumber);
+  renderTable();
+}
+
+// Initial render
+renderTable();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
